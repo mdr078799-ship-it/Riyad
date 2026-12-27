@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Log in</title>
+<title>Account</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -25,22 +25,9 @@
     border-radius: 6px;
     padding: 28px 24px;
   }
-  h1 {
-    margin: 0 0 4px;
-    font-size: 24px;
-    font-weight: 700;
-  }
-  .sub {
-    margin: 0 0 22px;
-    color: #6b665c;
-    font-size: 15px;
-  }
-  label {
-    display: block;
-    margin: 14px 0 6px;
-    font-size: 14px;
-    font-weight: 600;
-  }
+  h1 { margin: 0 0 4px; font-size: 24px; font-weight: 700; }
+  .sub { margin: 0 0 22px; color: #6b665c; font-size: 15px; }
+  label { display: block; margin: 14px 0 6px; font-size: 14px; font-weight: 600; }
   input {
     width: 100%;
     padding: 11px 12px;
@@ -55,68 +42,86 @@
     outline-offset: 1px;
     border-color: #2f5d50;
   }
-  .row {
-    display: flex;
-    gap: 10px;
+  .main-btn {
+    width: 100%;
     margin-top: 22px;
-  }
-  button {
-    flex: 1;
     padding: 12px;
     font-size: 16px;
     font-family: inherit;
     font-weight: 600;
     border-radius: 4px;
     cursor: pointer;
-  }
-  #login {
     background: #2f5d50;
     color: #fff;
     border: 1px solid #2f5d50;
   }
-  #signup {
-    background: transparent;
-    color: #2f5d50;
-    border: 1px solid #2f5d50;
-  }
-  button:active { opacity: 0.8; }
-  #forgot {
-    flex: none;
-    margin-top: 16px;
+  .main-btn:active { opacity: 0.8; }
+  .link {
+    display: block;
+    margin-top: 14px;
     padding: 0;
     background: none;
     border: none;
     color: #2f5d50;
     font-size: 14px;
+    font-family: inherit;
     font-weight: 500;
     text-decoration: underline;
+    cursor: pointer;
   }
-  #status {
-    margin: 14px 0 0;
-    font-size: 14px;
-    line-height: 1.5;
-    color: #444;
-    min-height: 20px;
-  }
+  #status { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: #444; min-height: 20px; }
+  .view { display: none; }
+  .view.active { display: block; }
 </style>
 </head>
 <body>
   <div class="card">
-    <h1>Welcome</h1>
-    <p class="sub">Log in with your email</p>
 
-    <label for="email">Email</label>
-    <input id="email" type="email" autocomplete="email">
+    <!-- Log in screen -->
+    <div id="login-view" class="view active">
+      <h1>Welcome back</h1>
+      <p class="sub">Log in with your email</p>
 
-    <label for="password">Password</label>
-    <input id="password" type="password" autocomplete="current-password">
+      <label for="login-email">Email</label>
+      <input id="login-email" type="email" autocomplete="email">
 
-    <div class="row">
-      <button id="login">Log in</button>
-      <button id="signup">Sign up</button>
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" autocomplete="current-password">
+
+      <button id="login" class="main-btn">Log in</button>
+      <button id="go-forgot" class="link" type="button">Forgot password?</button>
+      <button id="go-signup" class="link" type="button">New here? Create an account</button>
     </div>
 
-    <button id="forgot" type="button">Forgot password?</button>
+    <!-- Sign up screen -->
+    <div id="signup-view" class="view">
+      <h1>Create account</h1>
+      <p class="sub">Sign up with your email</p>
+
+      <label for="signup-email">Email</label>
+      <input id="signup-email" type="email" autocomplete="email">
+
+      <label for="signup-password">Password (at least 6 characters)</label>
+      <input id="signup-password" type="password" autocomplete="new-password">
+
+      <label for="signup-password2">Confirm password</label>
+      <input id="signup-password2" type="password" autocomplete="new-password">
+
+      <button id="signup" class="main-btn">Sign up</button>
+      <button class="link go-login" type="button">Already have an account? Log in</button>
+    </div>
+
+    <!-- Forgot password screen -->
+    <div id="forgot-view" class="view">
+      <h1>Reset password</h1>
+      <p class="sub">Enter your email and we will send you a reset link</p>
+
+      <label for="reset-email">Email</label>
+      <input id="reset-email" type="email" autocomplete="email">
+
+      <button id="send-reset" class="main-btn">Send reset link</button>
+      <button class="link go-login" type="button">Back to log in</button>
+    </div>
 
     <p id="status"></p>
   </div>
@@ -144,18 +149,33 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const statusEl = document.getElementById("status");
+    const $ = (id) => document.getElementById(id);
 
-    function getInputs() {
-      return [
-        document.getElementById("email").value.trim(),
-        document.getElementById("password").value
-      ];
+    function show(viewId) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      $(viewId).classList.add("active");
+      statusEl.textContent = "";
     }
 
-    document.getElementById("signup").addEventListener("click", () => {
-      const [email, password] = getInputs();
+    $("go-signup").addEventListener("click", () => show("signup-view"));
+    $("go-forgot").addEventListener("click", () => {
+      $("reset-email").value = $("login-email").value.trim();
+      show("forgot-view");
+    });
+    document.querySelectorAll(".go-login").forEach((b) => {
+      b.addEventListener("click", () => show("login-view"));
+    });
+
+    $("signup").addEventListener("click", () => {
+      const email = $("signup-email").value.trim();
+      const password = $("signup-password").value;
+      if (password !== $("signup-password2").value) {
+        statusEl.textContent = "Passwords do not match.";
+        return;
+      }
       createUserWithEmailAndPassword(auth, email, password)
         .then((result) => sendEmailVerification(result.user))
+        .then(() => signOut(auth))
         .then(() => {
           statusEl.textContent = "Account created. We sent a verification link to your email. Click it, then log in. Check your spam folder too.";
         })
@@ -164,8 +184,9 @@
         });
     });
 
-    document.getElementById("login").addEventListener("click", () => {
-      const [email, password] = getInputs();
+    $("login").addEventListener("click", () => {
+      const email = $("login-email").value.trim();
+      const password = $("login-password").value;
       signInWithEmailAndPassword(auth, email, password)
         .then((result) => {
           if (!result.user.emailVerified) {
@@ -179,15 +200,15 @@
         });
     });
 
-    document.getElementById("forgot").addEventListener("click", () => {
-      const email = document.getElementById("email").value.trim();
+    $("send-reset").addEventListener("click", () => {
+      const email = $("reset-email").value.trim();
       if (!email) {
-        statusEl.textContent = "Type your email above first, then click here.";
+        statusEl.textContent = "Please type your email.";
         return;
       }
       sendPasswordResetEmail(auth, email)
         .then(() => {
-          statusEl.textContent = "Password reset link sent. Check your inbox and spam folder.";
+          statusEl.textContent = "Reset link sent. Check your inbox and spam folder.";
         })
         .catch((error) => {
           statusEl.textContent = "Error: " + error.message;
