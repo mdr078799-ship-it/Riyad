@@ -3,16 +3,110 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ইমেইল লগইন</title>
+<title>লগইন</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #f4f1ea;
+    color: #222;
+    font-family: "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .card {
+    width: 100%;
+    max-width: 380px;
+    background: #fffdf8;
+    border: 1px solid #ddd6c8;
+    border-radius: 6px;
+    padding: 28px 24px;
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .sub {
+    margin: 0 0 22px;
+    color: #6b665c;
+    font-size: 15px;
+  }
+  label {
+    display: block;
+    margin: 14px 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  input {
+    width: 100%;
+    padding: 11px 12px;
+    font-size: 16px;
+    font-family: inherit;
+    border: 1px solid #c9c2b2;
+    border-radius: 4px;
+    background: #fff;
+  }
+  input:focus {
+    outline: 2px solid #2f5d50;
+    outline-offset: 1px;
+    border-color: #2f5d50;
+  }
+  .row {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  button {
+    flex: 1;
+    padding: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  #login {
+    background: #2f5d50;
+    color: #fff;
+    border: 1px solid #2f5d50;
+  }
+  #signup {
+    background: transparent;
+    color: #2f5d50;
+    border: 1px solid #2f5d50;
+  }
+  button:active { opacity: 0.8; }
+  #status {
+    margin: 18px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #444;
+    min-height: 20px;
+  }
+</style>
 </head>
 <body>
-  <h2>ইমেইল দিয়ে লগইন</h2>
+  <div class="card">
+    <h1>স্বাগতম</h1>
+    <p class="sub">ইমেইল দিয়ে ঢুকুন</p>
 
-  <input id="email" type="email" placeholder="ইমেইল"><br>
-  <input id="password" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"><br>
-  <button id="signup">সাইন আপ</button>
-  <button id="login">লগইন</button>
-  <p id="status"></p>
+    <label for="email">ইমেইল</label>
+    <input id="email" type="email" autocomplete="email">
+
+    <label for="password">পাসওয়ার্ড</label>
+    <input id="password" type="password" autocomplete="current-password">
+
+    <div class="row">
+      <button id="login">লগইন</button>
+      <button id="signup">সাইন আপ</button>
+    </div>
+
+    <p id="status"></p>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -49,7 +143,7 @@
       createUserWithEmailAndPassword(auth, email, password)
         .then((result) => sendEmailVerification(result.user))
         .then(() => {
-          statusEl.textContent = "অ্যাকাউন্ট তৈরি হয়েছে! আপনার জিমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে। লিংকে ক্লিক করে ভেরিফাই করুন, তারপর লগইন করুন। (স্প্যাম ফোল্ডারও দেখুন)";
+          statusEl.textContent = "অ্যাকাউন্ট তৈরি হয়েছে। জিমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে। লিংকে ক্লিক করে ভেরিফাই করুন, তারপর লগইন করুন। স্প্যাম ফোল্ডারও দেখুন।";
         })
         .catch((error) => {
           statusEl.textContent = "এরর: " + error.message;
@@ -64,7 +158,7 @@
             statusEl.textContent = "ইমেইল এখনো ভেরিফাই হয়নি। জিমেইলে লিংকে ক্লিক করুন।";
             return signOut(auth);
           }
-          statusEl.textContent = "লগইন সফল হয়েছে! স্বাগতম, " + result.user.email;
+          statusEl.textContent = "লগইন সফল হয়েছে। স্বাগতম, " + result.user.email;
         })
         .catch((error) => {
           statusEl.textContent = "এরর: " + error.message;
