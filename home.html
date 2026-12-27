@@ -42,6 +42,7 @@
     padding: 22px 20px;
   }
   h1 { margin: 0 0 6px; font-size: 24px; }
+  h3 { margin: 22px 0 0; font-size: 17px; }
   .sub { margin: 0; color: #6b665c; font-size: 15px; }
   .view { display: none; }
   .view.active { display: block; }
@@ -77,7 +78,22 @@
   .btn.main { background: #2f5d50; color: #fff; border: 1px solid #2f5d50; }
   .btn.alt { background: transparent; color: #2f5d50; border: 1px solid #2f5d50; }
   input[type=file] { display: none; }
+  input[type=text], input[type=password] {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 11px;
+    font-size: 16px;
+    font-family: inherit;
+    border: 1px solid #c9c2b2;
+    border-radius: 4px;
+    background: #fff;
+  }
+  label.field { display: block; margin-top: 14px; font-size: 13px; color: #6b665c; font-weight: 600; }
   .note { margin-top: 10px; font-size: 13px; color: #6b665c; }
+  .msg { margin-top: 10px; font-size: 14px; min-height: 18px; }
+  .msg.ok { color: #2f5d50; }
+  .msg.err { color: #b3261e; }
 </style>
 </head>
 <body>
@@ -103,14 +119,40 @@
       <p class="row"><b>Name</b><span id="p-name"></span></p>
       <p class="row"><b>Email</b><span id="p-email"></span></p>
 
+      <button id="edit-profile" class="btn main" type="button">Edit profile</button>
       <button id="back" class="btn alt" type="button">Back to home</button>
-      <button id="logout" class="btn main" type="button">Log out</button>
+      <button id="logout" class="btn alt" type="button">Log out</button>
+    </div>
+
+    <div id="edit-view" class="view card">
+      <h1>Edit profile</h1>
+
+      <h3>Name</h3>
+      <label class="field" for="name-input">Your name</label>
+      <input id="name-input" type="text" maxlength="60" placeholder="Enter your name">
+      <button id="save-name" class="btn main" type="button">Save name</button>
+      <p id="name-msg" class="msg"></p>
+
+      <h3>Password</h3>
+      <label class="field" for="old-pass">Current password</label>
+      <input id="old-pass" type="password" autocomplete="current-password">
+      <label class="field" for="new-pass">New password</label>
+      <input id="new-pass" type="password" autocomplete="new-password">
+      <label class="field" for="new-pass2">Confirm new password</label>
+      <input id="new-pass2" type="password" autocomplete="new-password">
+      <button id="save-pass" class="btn main" type="button">Change password</button>
+      <p id="pass-msg" class="msg"></p>
+
+      <button id="edit-back" class="btn alt" type="button">Back to profile</button>
     </div>
   </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import {
+      getAuth, onAuthStateChanged, signOut, updateProfile,
+      updatePassword, reauthenticateWithCredential, EmailAuthProvider
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD2EvisUMNfNyO_qJNGR_mYiFQ7g8lzsgA",
@@ -146,10 +188,24 @@
       });
     }
 
+    function paintUser() {
+      $("welcome").textContent = "Welcome, " + (currentUser.displayName || currentUser.email);
+      $("p-name").textContent = currentUser.displayName || "-";
+      $("p-email").textContent = currentUser.email;
+      $("name-input").value = currentUser.displayName || "";
+      paintPhoto();
+    }
+
     function show(viewId, title) {
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
       $(viewId).classList.add("active");
       $("title").textContent = title;
+    }
+
+    function say(id, text, ok) {
+      const el = $(id);
+      el.textContent = text;
+      el.className = "msg " + (ok ? "ok" : "err");
     }
 
     onAuthStateChanged(auth, (user) => {
@@ -158,14 +214,55 @@
         return;
       }
       currentUser = user;
-      $("welcome").textContent = "Welcome, " + (user.displayName || user.email);
-      $("p-name").textContent = user.displayName || "-";
-      $("p-email").textContent = user.email;
-      paintPhoto();
+      paintUser();
     });
 
     $("profile-icon").addEventListener("click", () => show("profile-view", "Profile"));
     $("back").addEventListener("click", () => show("home-view", "Home"));
+    $("edit-profile").addEventListener("click", () => {
+      say("name-msg", "", true);
+      say("pass-msg", "", true);
+      show("edit-view", "Edit profile");
+    });
+    $("edit-back").addEventListener("click", () => show("profile-view", "Profile"));
+
+    $("save-name").addEventListener("click", async () => {
+      const name = $("name-input").value.trim();
+      if (!name) { say("name-msg", "Please enter a name.", false); return; }
+      try {
+        await updateProfile(currentUser, { displayName: name });
+        paintUser();
+        say("name-msg", "Name saved.", true);
+      } catch (e) {
+        say("name-msg", "Could not save name. Try again.", false);
+      }
+    });
+
+    $("save-pass").addEventListener("click", async () => {
+      const oldPass = $("old-pass").value;
+      const newPass = $("new-pass").value;
+      const newPass2 = $("new-pass2").value;
+      if (!oldPass || !newPass || !newPass2) { say("pass-msg", "Fill in all three password fields.", false); return; }
+      if (newPass.length < 6) { say("pass-msg", "New password must be at least 6 characters.", false); return; }
+      if (newPass !== newPass2) { say("pass-msg", "New passwords do not match.", false); return; }
+      try {
+        const cred = EmailAuthProvider.credential(currentUser.email, oldPass);
+        await reauthenticateWithCredential(currentUser, cred);
+        await updatePassword(currentUser, newPass);
+        $("old-pass").value = "";
+        $("new-pass").value = "";
+        $("new-pass2").value = "";
+        say("pass-msg", "Password changed.", true);
+      } catch (e) {
+        if (e.code === "auth/wrong-password" || e.code === "auth/invalid-credential") {
+          say("pass-msg", "Current password is wrong.", false);
+        } else if (e.code === "auth/weak-password") {
+          say("pass-msg", "New password is too weak.", false);
+        } else {
+          say("pass-msg", "Could not change password. Try again.", false);
+        }
+      }
+    });
 
     $("photo").addEventListener("change", (e) => {
       const file = e.target.files[0];
