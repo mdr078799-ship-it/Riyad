@@ -13,65 +13,115 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: #f4f1ea;
-    color: #222;
+    background: #f5f6f8;
+    color: #1c1c1e;
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   .card {
     width: 100%;
-    max-width: 380px;
-    background: #fffdf8;
-    border: 1px solid #ddd6c8;
-    border-radius: 6px;
+    max-width: 400px;
+    background: #fff;
+    border: 1px solid #e3e5e8;
+    border-top: 5px solid #f5b50a;
+    border-radius: 14px;
     padding: 28px 24px;
   }
-  h1 { margin: 0 0 4px; font-size: 24px; font-weight: 700; }
-  .sub { margin: 0 0 22px; color: #6b665c; font-size: 15px; }
+  .icon {
+    width: 56px; height: 56px; margin: 0 auto 14px;
+    border-radius: 14px; background: #fff3c4; border: 1px solid #f5d676;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+  }
+  h1 { margin: 0 0 6px; font-size: 26px; font-weight: 700; text-align: center; }
+  .sub { margin: 0 0 20px; color: #6b6f76; font-size: 15px; text-align: center; line-height: 1.4; }
   label { display: block; margin: 14px 0 6px; font-size: 14px; font-weight: 600; }
-  input {
+  input, select {
     width: 100%;
-    padding: 11px 12px;
-    font-size: 16px;
-    font-family: inherit;
-    border: 1px solid #c9c2b2;
-    border-radius: 4px;
-    background: #fff;
-  }
-  input:focus {
-    outline: 2px solid #2f5d50;
-    outline-offset: 1px;
-    border-color: #2f5d50;
-  }
-  .main-btn {
-    width: 100%;
-    margin-top: 22px;
     padding: 12px;
     font-size: 16px;
     font-family: inherit;
-    font-weight: 600;
-    border-radius: 4px;
+    border: 1px solid #cfd3d8;
+    border-radius: 10px;
+    background: #fff;
+  }
+  input:focus, select:focus {
+    outline: 3px solid #fde9a3;
+    border-color: #f5b50a;
+  }
+  input[readonly] { background: #f1f2f4; color: #555; }
+  .main-btn {
+    width: 100%;
+    margin-top: 22px;
+    padding: 13px;
+    font-size: 16px;
+    font-family: inherit;
+    font-weight: 700;
+    border-radius: 10px;
     cursor: pointer;
-    background: #2f5d50;
-    color: #fff;
-    border: 1px solid #2f5d50;
+    background: #f5b50a;
+    color: #1c1c1e;
+    border: 1px solid #f5b50a;
   }
   .main-btn:active { opacity: 0.8; }
+  .main-btn:disabled { opacity: 0.5; cursor: default; }
+  .alt-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    font-weight: 600;
+    border-radius: 10px;
+    cursor: pointer;
+    background: #fff;
+    color: #1c1c1e;
+    border: 1px solid #cfd3d8;
+  }
   .link {
     display: block;
-    margin-top: 14px;
+    margin: 14px auto 0;
     padding: 0;
     background: none;
     border: none;
-    color: #2f5d50;
+    color: #8a6500;
     font-size: 14px;
     font-family: inherit;
-    font-weight: 500;
+    font-weight: 600;
     text-decoration: underline;
     cursor: pointer;
   }
-  #status { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: #444; min-height: 20px; }
+  #status { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: #444; min-height: 20px; text-align: center; }
   .view { display: none; }
   .view.active { display: block; }
+  .steps { display: flex; align-items: center; justify-content: center; margin: 4px 0 18px; }
+  .dot {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px;
+    background: #fff; border: 2px solid #d5d8dd; color: #6b6f76;
+  }
+  .dot.current { background: #f5b50a; border-color: #f5b50a; color: #1c1c1e; box-shadow: 0 0 0 5px #fde9a3; }
+  .dot.done { background: #22a06b; border-color: #22a06b; color: #fff; }
+  .bar { width: 44px; height: 2px; background: #d5d8dd; }
+  .bar.done { background: #22a06b; }
+  .ok { color: #1a7f55; font-size: 13px; font-weight: 600; margin: 6px 0 0; }
+  .hint { color: #6b6f76; font-size: 13px; margin: 6px 0 0; }
+  .checkrow { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; font-size: 14px; }
+  .checkrow input { width: 20px; height: 20px; margin-top: 2px; padding: 0; }
+  .checkrow label { margin: 0; font-weight: 400; }
+  .pwrap { position: relative; }
+  .pwrap input { padding-right: 56px; }
+  .eye {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: #8a6500; font-weight: 700;
+    font-size: 13px; cursor: pointer; padding: 6px;
+  }
+  .strength { display: flex; gap: 6px; margin-top: 8px; }
+  .strength span { flex: 1; height: 4px; border-radius: 2px; background: #e3e5e8; }
+  .strength span.on1 { background: #e5484d; }
+  .strength span.on2 { background: #f5b50a; }
+  .strength span.on3 { background: #7bc043; }
+  .strength span.on4 { background: #22a06b; }
 </style>
 </head>
 <body>
@@ -79,6 +129,7 @@
 
     <!-- Log in screen -->
     <div id="login-view" class="view active">
+      <div class="icon">&#128100;</div>
       <h1>Welcome back</h1>
       <p class="sub">Log in with your email</p>
 
@@ -86,36 +137,116 @@
       <input id="login-email" type="email" autocomplete="email">
 
       <label for="login-password">Password</label>
-      <input id="login-password" type="password" autocomplete="current-password">
+      <div class="pwrap">
+        <input id="login-password" type="password" autocomplete="current-password">
+        <button class="eye" type="button" data-eye="login-password">Show</button>
+      </div>
 
       <button id="login" class="main-btn">Log in</button>
       <button id="go-forgot" class="link" type="button">Forgot password?</button>
       <button id="go-signup" class="link" type="button">New here? Create an account</button>
     </div>
 
-    <!-- Sign up screen -->
-    <div id="signup-view" class="view">
-      <h1>Create account</h1>
-      <p class="sub">Sign up with your email</p>
+    <!-- Sign up: step 1 - email -->
+    <div id="s1-view" class="view">
+      <div class="icon">&#10133;</div>
+      <h1>Create your account</h1>
+      <p class="sub">Enter your email address and we'll send you a verification link.</p>
+      <div class="steps">
+        <div class="dot current">1</div><div class="bar"></div>
+        <div class="dot">2</div><div class="bar"></div>
+        <div class="dot">3</div>
+      </div>
 
-      <label for="signup-name">Full name</label>
-      <input id="signup-name" type="text" autocomplete="name">
+      <label for="su-email">Email address</label>
+      <input id="su-email" type="email" autocomplete="email" placeholder="name@example.com">
+      <p class="hint">Use a permanent email address.</p>
 
-      <label for="signup-email">Email</label>
-      <input id="signup-email" type="email" autocomplete="email">
-
-      <label for="signup-password">Password (at least 6 characters)</label>
-      <input id="signup-password" type="password" autocomplete="new-password">
-
-      <label for="signup-password2">Confirm password</label>
-      <input id="signup-password2" type="password" autocomplete="new-password">
-
-      <button id="signup" class="main-btn">Sign up</button>
+      <button id="s1-next" class="main-btn">Send verification link</button>
       <button class="link go-login" type="button">Already have an account? Log in</button>
+    </div>
+
+    <!-- Sign up: step 2 - verify -->
+    <div id="s2-view" class="view">
+      <div class="icon">&#9993;</div>
+      <h1>Verify your email</h1>
+      <p class="sub" id="s2-text">We sent a link to your email.</p>
+      <div class="steps">
+        <div class="dot done">&#10003;</div><div class="bar done"></div>
+        <div class="dot current">2</div><div class="bar"></div>
+        <div class="dot">3</div>
+      </div>
+
+      <p class="hint" style="text-align:center">Open the email, tap the link, then come back here and press the button below. Check your spam folder too.</p>
+
+      <button id="s2-check" class="main-btn">I have verified</button>
+      <button id="s2-resend" class="alt-btn" type="button">Resend link</button>
+      <button id="s2-change" class="link" type="button">Use a different email</button>
+    </div>
+
+    <!-- Sign up: step 3 - profile and password -->
+    <div id="s3-view" class="view">
+      <div class="icon">&#128221;</div>
+      <h1>Almost done</h1>
+      <p class="sub">Fill in your profile details and choose a strong password.</p>
+      <div class="steps">
+        <div class="dot done">&#10003;</div><div class="bar done"></div>
+        <div class="dot done">&#10003;</div><div class="bar done"></div>
+        <div class="dot current">3</div>
+      </div>
+
+      <label for="s3-email">Verified email</label>
+      <input id="s3-email" type="email" readonly>
+      <p class="ok">&#10003; Email verified</p>
+
+      <label for="s3-name">Full name</label>
+      <input id="s3-name" type="text" autocomplete="name" placeholder="First and Last Name">
+
+      <label for="s3-country">Country</label>
+      <select id="s3-country">
+        <option value="">Select country...</option>
+        <option>Bangladesh</option>
+        <option>India</option>
+        <option>Pakistan</option>
+        <option>Nepal</option>
+        <option>Sri Lanka</option>
+        <option>United Arab Emirates</option>
+        <option>Saudi Arabia</option>
+        <option>Qatar</option>
+        <option>Kuwait</option>
+        <option>Malaysia</option>
+        <option>Singapore</option>
+        <option>United Kingdom</option>
+        <option>United States</option>
+        <option>Canada</option>
+        <option>Australia</option>
+        <option>Other</option>
+      </select>
+
+      <label for="s3-pass">Password</label>
+      <div class="pwrap">
+        <input id="s3-pass" type="password" autocomplete="new-password" placeholder="Min. 8 characters">
+        <button class="eye" type="button" data-eye="s3-pass">Show</button>
+      </div>
+      <div class="strength" id="strength"><span></span><span></span><span></span><span></span></div>
+
+      <label for="s3-pass2">Confirm password</label>
+      <div class="pwrap">
+        <input id="s3-pass2" type="password" autocomplete="new-password" placeholder="Re-enter password">
+        <button class="eye" type="button" data-eye="s3-pass2">Show</button>
+      </div>
+
+      <div class="checkrow">
+        <input id="s3-terms" type="checkbox">
+        <label for="s3-terms">I accept the Terms of Service and Privacy Policy</label>
+      </div>
+
+      <button id="s3-finish" class="main-btn">Create account</button>
     </div>
 
     <!-- Forgot password screen -->
     <div id="forgot-view" class="view">
+      <div class="icon">&#128273;</div>
       <h1>Reset password</h1>
       <p class="sub">Enter your email and we will send you a reset link</p>
 
@@ -138,6 +269,7 @@
       sendEmailVerification,
       sendPasswordResetEmail,
       updateProfile,
+      updatePassword,
       signOut
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
@@ -161,7 +293,17 @@
       statusEl.textContent = "";
     }
 
-    $("go-signup").addEventListener("click", () => show("signup-view"));
+    function tempPassword() {
+      const bytes = new Uint8Array(18);
+      crypto.getRandomValues(bytes);
+      return "Tmp-" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // Sign up state: the temporary password lives only in this page's memory.
+    let signupEmail = "";
+    let signupTemp = "";
+
+    $("go-signup").addEventListener("click", () => show("s1-view"));
     $("go-forgot").addEventListener("click", () => {
       $("reset-email").value = $("login-email").value.trim();
       show("forgot-view");
@@ -170,28 +312,108 @@
       b.addEventListener("click", () => show("login-view"));
     });
 
-    $("signup").addEventListener("click", () => {
-      const name = $("signup-name").value.trim();
-      const email = $("signup-email").value.trim();
-      const password = $("signup-password").value;
-      if (!name) {
-        statusEl.textContent = "Please type your name.";
-        return;
-      }
-      if (password !== $("signup-password2").value) {
-        statusEl.textContent = "Passwords do not match.";
-        return;
-      }
-      createUserWithEmailAndPassword(auth, email, password)
-        .then((result) => updateProfile(result.user, { displayName: name }).then(() => result))
-        .then((result) => sendEmailVerification(result.user))
-        .then(() => signOut(auth))
-        .then(() => {
-          statusEl.textContent = "Account created. We sent a verification link to your email. Click it, then log in. Check your spam folder too.";
-        })
-        .catch((error) => {
+    document.querySelectorAll(".eye").forEach((b) => {
+      b.addEventListener("click", () => {
+        const input = $(b.dataset.eye);
+        const hidden = input.type === "password";
+        input.type = hidden ? "text" : "password";
+        b.textContent = hidden ? "Hide" : "Show";
+      });
+    });
+
+    $("s3-pass").addEventListener("input", () => {
+      const p = $("s3-pass").value;
+      let score = 0;
+      if (p.length >= 8) score++;
+      if (/[A-Z]/.test(p) && /[a-z]/.test(p)) score++;
+      if (/[0-9]/.test(p)) score++;
+      if (/[^A-Za-z0-9]/.test(p)) score++;
+      document.querySelectorAll("#strength span").forEach((s, i) => {
+        s.className = i < score ? "on" + score : "";
+      });
+    });
+
+    // Step 1: make the account with a temporary password and send the verification link.
+    $("s1-next").addEventListener("click", async () => {
+      const email = $("su-email").value.trim();
+      if (!email) { statusEl.textContent = "Please type your email."; return; }
+      $("s1-next").disabled = true;
+      statusEl.textContent = "Please wait...";
+      try {
+        signupEmail = email;
+        signupTemp = tempPassword();
+        const result = await createUserWithEmailAndPassword(auth, email, signupTemp);
+        await sendEmailVerification(result.user);
+        $("s2-text").textContent = "We sent a verification link to " + email + ".";
+        show("s2-view");
+      } catch (error) {
+        if (error.code === "auth/email-already-in-use") {
+          statusEl.textContent = "This email already has an account. Please log in.";
+        } else {
           statusEl.textContent = "Error: " + error.message;
-        });
+        }
+      }
+      $("s1-next").disabled = false;
+    });
+
+    // Step 2: check that the link was clicked.
+    $("s2-check").addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user) { statusEl.textContent = "Session lost. Please start again."; show("s1-view"); return; }
+      try {
+        await user.reload();
+        if (!user.emailVerified) {
+          statusEl.textContent = "Not verified yet. Tap the link in your email first.";
+          return;
+        }
+        $("s3-email").value = signupEmail;
+        show("s3-view");
+      } catch (error) {
+        statusEl.textContent = "Error: " + error.message;
+      }
+    });
+
+    $("s2-resend").addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user) { statusEl.textContent = "Session lost. Please start again."; show("s1-view"); return; }
+      try {
+        await sendEmailVerification(user);
+        statusEl.textContent = "Link sent again. Check inbox and spam.";
+      } catch (error) {
+        statusEl.textContent = "Error: " + error.message;
+      }
+    });
+
+    $("s2-change").addEventListener("click", async () => {
+      await signOut(auth);
+      show("s1-view");
+    });
+
+    // Step 3: save name, country and the real password, then go home.
+    $("s3-finish").addEventListener("click", async () => {
+      const name = $("s3-name").value.trim();
+      const country = $("s3-country").value;
+      const pass = $("s3-pass").value;
+      const pass2 = $("s3-pass2").value;
+      if (!name) { statusEl.textContent = "Please type your name."; return; }
+      if (!country) { statusEl.textContent = "Please select your country."; return; }
+      if (pass.length < 8) { statusEl.textContent = "Password must be at least 8 characters."; return; }
+      if (pass !== pass2) { statusEl.textContent = "Passwords do not match."; return; }
+      if (!$("s3-terms").checked) { statusEl.textContent = "Please accept the terms."; return; }
+      const user = auth.currentUser;
+      if (!user || !user.emailVerified) { statusEl.textContent = "Session lost. Please log in."; show("login-view"); return; }
+      $("s3-finish").disabled = true;
+      statusEl.textContent = "Please wait...";
+      try {
+        await updateProfile(user, { displayName: name });
+        await updatePassword(user, pass);
+        localStorage.setItem("country_" + user.uid, country);
+        signupTemp = "";
+        window.location.href = "home.html";
+      } catch (error) {
+        statusEl.textContent = "Error: " + error.message;
+        $("s3-finish").disabled = false;
+      }
     });
 
     $("login").addEventListener("click", () => {
