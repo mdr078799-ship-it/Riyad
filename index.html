@@ -19,7 +19,9 @@
     import {
       getAuth,
       createUserWithEmailAndPassword,
-      signInWithEmailAndPassword
+      signInWithEmailAndPassword,
+      sendEmailVerification,
+      signOut
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -45,8 +47,9 @@
     document.getElementById("signup").addEventListener("click", () => {
       const [email, password] = getInputs();
       createUserWithEmailAndPassword(auth, email, password)
-        .then((result) => {
-          statusEl.textContent = "অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম, " + result.user.email;
+        .then((result) => sendEmailVerification(result.user))
+        .then(() => {
+          statusEl.textContent = "অ্যাকাউন্ট তৈরি হয়েছে! আপনার জিমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে। লিংকে ক্লিক করে ভেরিফাই করুন, তারপর লগইন করুন। (স্প্যাম ফোল্ডারও দেখুন)";
         })
         .catch((error) => {
           statusEl.textContent = "এরর: " + error.message;
@@ -57,6 +60,10 @@
       const [email, password] = getInputs();
       signInWithEmailAndPassword(auth, email, password)
         .then((result) => {
+          if (!result.user.emailVerified) {
+            statusEl.textContent = "ইমেইল এখনো ভেরিফাই হয়নি। জিমেইলে লিংকে ক্লিক করুন।";
+            return signOut(auth);
+          }
           statusEl.textContent = "লগইন সফল হয়েছে! স্বাগতম, " + result.user.email;
         })
         .catch((error) => {
