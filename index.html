@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>লগইন</title>
+<title>Log in</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -15,7 +15,7 @@
     padding: 20px;
     background: #f4f1ea;
     color: #222;
-    font-family: "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   .card {
     width: 100%;
@@ -80,8 +80,19 @@
     border: 1px solid #2f5d50;
   }
   button:active { opacity: 0.8; }
+  #forgot {
+    flex: none;
+    margin-top: 16px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: #2f5d50;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: underline;
+  }
   #status {
-    margin: 18px 0 0;
+    margin: 14px 0 0;
     font-size: 14px;
     line-height: 1.5;
     color: #444;
@@ -91,19 +102,21 @@
 </head>
 <body>
   <div class="card">
-    <h1>স্বাগতম</h1>
-    <p class="sub">ইমেইল দিয়ে ঢুকুন</p>
+    <h1>Welcome</h1>
+    <p class="sub">Log in with your email</p>
 
-    <label for="email">ইমেইল</label>
+    <label for="email">Email</label>
     <input id="email" type="email" autocomplete="email">
 
-    <label for="password">পাসওয়ার্ড</label>
+    <label for="password">Password</label>
     <input id="password" type="password" autocomplete="current-password">
 
     <div class="row">
-      <button id="login">লগইন</button>
-      <button id="signup">সাইন আপ</button>
+      <button id="login">Log in</button>
+      <button id="signup">Sign up</button>
     </div>
+
+    <button id="forgot" type="button">Forgot password?</button>
 
     <p id="status"></p>
   </div>
@@ -115,6 +128,7 @@
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
       sendEmailVerification,
+      sendPasswordResetEmail,
       signOut
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
@@ -143,10 +157,10 @@
       createUserWithEmailAndPassword(auth, email, password)
         .then((result) => sendEmailVerification(result.user))
         .then(() => {
-          statusEl.textContent = "অ্যাকাউন্ট তৈরি হয়েছে। জিমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে। লিংকে ক্লিক করে ভেরিফাই করুন, তারপর লগইন করুন। স্প্যাম ফোল্ডারও দেখুন।";
+          statusEl.textContent = "Account created. We sent a verification link to your email. Click it, then log in. Check your spam folder too.";
         })
         .catch((error) => {
-          statusEl.textContent = "এরর: " + error.message;
+          statusEl.textContent = "Error: " + error.message;
         });
     });
 
@@ -155,13 +169,28 @@
       signInWithEmailAndPassword(auth, email, password)
         .then((result) => {
           if (!result.user.emailVerified) {
-            statusEl.textContent = "ইমেইল এখনো ভেরিফাই হয়নি। জিমেইলে লিংকে ক্লিক করুন।";
+            statusEl.textContent = "Your email is not verified yet. Click the link we sent you.";
             return signOut(auth);
           }
-          statusEl.textContent = "লগইন সফল হয়েছে। স্বাগতম, " + result.user.email;
+          statusEl.textContent = "Logged in. Welcome, " + result.user.email;
         })
         .catch((error) => {
-          statusEl.textContent = "এরর: " + error.message;
+          statusEl.textContent = "Error: " + error.message;
+        });
+    });
+
+    document.getElementById("forgot").addEventListener("click", () => {
+      const email = document.getElementById("email").value.trim();
+      if (!email) {
+        statusEl.textContent = "Type your email above first, then click here.";
+        return;
+      }
+      sendPasswordResetEmail(auth, email)
+        .then(() => {
+          statusEl.textContent = "Password reset link sent. Check your inbox and spam folder.";
+        })
+        .catch((error) => {
+          statusEl.textContent = "Error: " + error.message;
         });
     });
   </script>
