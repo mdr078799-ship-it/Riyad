@@ -203,7 +203,7 @@
             statusEl.textContent = "Your email is not verified yet. Click the link we sent you.";
             return signOut(auth);
           }
-          statusEl.textContent = "Logged in. Welcome, " + (result.user.displayName || result.user.email);
+          window.location.href = "home.html";
         })
         .catch((error) => {
           statusEl.textContent = "Error: " + error.message;
