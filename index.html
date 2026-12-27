@@ -2,30 +2,24 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<title>ফোন লগইন</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ইমেইল লগইন</title>
 </head>
 <body>
-  <h2>ফোন নাম্বার দিয়ে লগইন</h2>
+  <h2>ইমেইল দিয়ে লগইন</h2>
 
-  <div id="step1">
-    <input id="phone" type="tel" placeholder="+8801XXXXXXXXX">
-    <button id="send-otp">OTP পাঠাও</button>
-  </div>
-
-  <div id="step2" style="display:none">
-    <input id="otp" type="text" placeholder="৬ ডিজিটের কোড">
-    <button id="verify-otp">ভেরিফাই করো</button>
-  </div>
-
-  <div id="recaptcha-container"></div>
+  <input id="email" type="email" placeholder="ইমেইল"><br>
+  <input id="password" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"><br>
+  <button id="signup">সাইন আপ</button>
+  <button id="login">লগইন</button>
   <p id="status"></p>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import {
       getAuth,
-      RecaptchaVerifier,
-      signInWithPhoneNumber
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -39,41 +33,34 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-
     const statusEl = document.getElementById("status");
 
-    window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-      size: "normal"
-    });
+    function getInputs() {
+      return [
+        document.getElementById("email").value.trim(),
+        document.getElementById("password").value
+      ];
+    }
 
-    let confirmationResult;
-
-    document.getElementById("send-otp").addEventListener("click", () => {
-      const phoneNumber = document.getElementById("phone").value.trim();
-      if (!phoneNumber) {
-        statusEl.textContent = "ফোন নাম্বার দাও।";
-        return;
-      }
-      signInWithPhoneNumber(auth, phoneNumber, window.recaptchaVerifier)
+    document.getElementById("signup").addEventListener("click", () => {
+      const [email, password] = getInputs();
+      createUserWithEmailAndPassword(auth, email, password)
         .then((result) => {
-          confirmationResult = result;
-          statusEl.textContent = "OTP পাঠানো হয়েছে।";
-          document.getElementById("step1").style.display = "none";
-          document.getElementById("step2").style.display = "block";
+          statusEl.textContent = "অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম, " + result.user.email;
         })
         .catch((error) => {
           statusEl.textContent = "এরর: " + error.message;
         });
     });
 
-    document.getElementById("verify-otp").addEventListener("click", () => {
-      const code = document.getElementById("otp").value.trim();
-      confirmationResult.confirm(code)
+    document.getElementById("login").addEventListener("click", () => {
+      const [email, password] = getInputs();
+      signInWithEmailAndPassword(auth, email, password)
         .then((result) => {
-          statusEl.textContent = "লগইন সফল হয়েছে! স্বাগতম, " + result.user.phoneNumber;
+          statusEl.textContent = "লগইন সফল হয়েছে! স্বাগতম, " + result.user.email;
         })
         .catch((error) => {
-          statusEl.textContent = "ভুল কোড: " + error.message;
+          statusEl.textContent = "এরর: " + error.message;
         });
     });
   </script>
